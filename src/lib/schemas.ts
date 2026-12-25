@@ -6,7 +6,8 @@ const link = z.url({ protocol: /^https?$/ });
 const entry = z.object({
   title: text,
   note: text,
-  added: z.coerce.date(),
+  // A key left empty arrives as null, which would otherwise become 1970.
+  added: z.preprocess((value) => value ?? undefined, z.coerce.date()),
   draft: z.boolean().default(false),
 });
 

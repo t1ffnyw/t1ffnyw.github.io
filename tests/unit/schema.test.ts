@@ -28,3 +28,20 @@ test('note is required and draft defaults to false', () => {
   expect(takingInSchema.safeParse({ ...base, note: '', kind: 'book' }).success).toBe(false);
   expect(takingInSchema.parse({ ...base, kind: 'book' }).draft).toBe(false);
 });
+
+test('required fields cannot be missing or blank', () => {
+  const item = { ...base, kind: 'book' };
+  for (const bad of [
+    { ...item, added: undefined },
+    { ...item, title: undefined },
+    { ...item, note: '   ' },
+  ])
+    expect(takingInSchema.safeParse(bad).success).toBe(false);
+  expect(takingInSchema.parse(item).added).toBeInstanceOf(Date);
+});
+
+test('a live link alone is enough for a project', () =>
+  expect(projectSchema.safeParse({ ...base, live: 'https://a.com' }).success).toBe(true));
+
+test('a blank "added" is not read as 1970', () =>
+  expect(takingInSchema.safeParse({ ...base, kind: 'book', added: null }).success).toBe(false));
