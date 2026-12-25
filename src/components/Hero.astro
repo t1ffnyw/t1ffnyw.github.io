@@ -40,8 +40,8 @@ const fades = {
   }
   <div class="wrap content">
     <div class="top">
-      <span>{site.name}</span>
-      <div class="panel"><SiteLinks label="Profiles" /></div>
+      <span class="panel name">{site.name}</span>
+      <div class="panel links"><SiteLinks label="Profiles" /></div>
     </div>
     <div class="words">
       <h1>{site.greeting[0]}<br />{site.greeting[1]}</h1>
@@ -99,7 +99,18 @@ const fades = {
     padding: 4px 14px;
     border-radius: 6px;
     background: var(--cream);
+  }
+
+  .links {
     color: var(--ink);
+  }
+
+  /* On wider screens the name sits on plain pink and needs no panel. */
+  @media not all and (max-width: 760px) {
+    .name {
+      padding: 0;
+      background: none;
+    }
   }
 
   .words {
@@ -149,7 +160,8 @@ const fades = {
       padding-block: 0;
     }
 
-    .panel :global(a) {
+    .panel :global(a),
+    .name {
       padding-block: 10px;
     }
   }

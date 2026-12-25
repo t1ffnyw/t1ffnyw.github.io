@@ -11,13 +11,17 @@ const SIZES = [
 ];
 const PHONE = SIZES[0];
 
-/** The art isn't in the repository, so tests that need the painting skip, and say so. */
-async function needsPainting(page: Page) {
-  const missing = (await page.locator('.hero .frame img').count()) === 0;
-  const reason = 'no painting: add hero art to src/assets/art or src/assets/local';
+/** The art isn't in the repository, so tests that need it skip, and say so. */
+async function needs(art: Locator, reason: string) {
+  const missing = (await art.count()) === 0;
   if (missing) console.warn(`SKIPPED "${test.info().title}", ${reason}`);
   test.skip(missing, reason);
 }
+
+const needsPainting = (page: Page) =>
+  needs(page.locator('.hero .frame img'), 'no painting: add hero art to src/assets/art or src/assets/local');
+const needsFlower = (page: Page) =>
+  needs(page.locator('.flower'), 'no flower: add section art to src/assets/art or src/assets/local');
 
 const channel = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
 const luminance = (r: number, g: number, b: number) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
@@ -128,13 +132,27 @@ test.describe('phone', () => {
     }
   });
 
-  test('sides are 20px, flowers sit above their sections, photos are 88px', async ({ page }) => {
+  test('the name label has a panel like the links, in line with it', async ({ page }) => {
+    const label = page.locator('.hero .top > span');
+    const panel = page.locator('.hero .top > div');
+    const background = await panel.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await expect(label).toHaveCSS('background-color', background);
+    const a = (await label.boundingBox())!;
+    const b = (await panel.boundingBox())!;
+    expect(a.y).toBe(b.y);
+    expect(a.height).toBe(b.height);
+  });
+
+  test('sides are 20px and photos are 88px', async ({ page }) => {
     const heading = page.locator('#projects h2');
     expect((await heading.boundingBox())!.x).toBe(20);
     const photo = page.locator('#personal li .photo img').first();
     await expect(photo).toHaveCSS('width', '88px');
     await expect(photo).toHaveCSS('height', '88px');
-    // Flowers, like the painting, aren't in the repository.
+  });
+
+  test('flowers are 150px tall and sit above their sections', async ({ page }) => {
+    await needsFlower(page);
     for (const section of await page.locator('section:has(.flower)').all()) {
       const flower = (await section.locator('.flower img').boundingBox())!;
       expect(flower.height).toBe(150);
@@ -143,15 +161,28 @@ test.describe('phone', () => {
   });
 });
 
+test.describe('smallest phone', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test('the name label is readable over the painting', async ({ page }) => {
+    await page.goto('/');
+    await needsPainting(page);
+    await page.locator('.hero .frame img').evaluate((img: HTMLImageElement) => img.decode());
+    await page.addStyleTag({ content: '.hero .top > span { color: transparent !important }' });
+    expect(await contrastBehind(page.locator('.hero .top > span'))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 test.describe('phone entry page', () => {
   test.use({ viewport: PHONE });
 
   test('the title has the full width, with the flower above it', async ({ page }) => {
     await page.goto('/personal/cafe/');
+    // Without a flower the title always has the full width, so there is nothing to check.
+    await needsFlower(page);
     const header = (await page.locator('article header').boundingBox())!;
     const h1 = (await page.locator('h1').boundingBox())!;
     expect(h1.width).toBe(PHONE.width - 40);
-    // Flowers aren't in the repository.
     for (const flower of await page.locator('img.flower').all()) {
       const box = (await flower.boundingBox())!;
       expect(box.y + box.height).toBeLessThanOrEqual(header.y);
