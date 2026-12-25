@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { entryHref, hasPage, outsideLinks, visible, type AnyEntry } from '../../src/lib/entries';
+import { entryHref, extraCodeLink, hasPage, outsideLinks, visible, type AnyEntry } from '../../src/lib/entries';
 
 type Over = Partial<Pick<AnyEntry, 'id' | 'collection' | 'body'>> &
   Partial<Omit<AnyEntry['data'], 'added'>> & { added?: string };
@@ -51,4 +51,12 @@ test('outside link wording', () => {
   const label = (kind: string) => outsideLinks(make({ kind, link: 'https://b.com' }))[0].label;
   expect(['book', 'video', 'article', 'podcast', 'music', 'other'].map(label))
     .toEqual(['Find the book', 'Watch it', 'Read it', 'Listen', 'Listen', 'Take a look']);
+});
+
+test('a separate code link only when the name has no page and already goes live', () => {
+  const l = { live: 'https://l.com', code: 'https://c.com' };
+  expect(extraCodeLink(make(l))).toBe('https://c.com');
+  expect(extraCodeLink(make({ body: 'Story', ...l }))).toBeNull();
+  expect(extraCodeLink(make({ code: 'https://c.com' }))).toBeNull();
+  expect(extraCodeLink(make({ live: 'https://l.com' }))).toBeNull();
 });

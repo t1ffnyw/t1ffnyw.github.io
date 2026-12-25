@@ -1,11 +1,17 @@
 ---
 import { site } from '../site';
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
 ---
 
-<div class="site-links">
+<nav class="site-links" aria-label={label}>
   <a href={site.github}>GitHub</a>
   <a href={site.linkedin}>LinkedIn</a>
-</div>
+</nav>
 
 <style>
   .site-links {

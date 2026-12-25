@@ -54,3 +54,8 @@ export function entryHref(e: AnyEntry): string | null {
   if (hasPage(e)) return `/${e.collection}/${e.id}/`;
   return outsideLinks(e)[0]?.href ?? null;
 }
+
+/** The repository link to show beside a name that already goes to the live project. */
+export function extraCodeLink(e: AnyEntry): string | null {
+  return !hasPage(e) && e.data.live ? (e.data.code ?? null) : null;
+}

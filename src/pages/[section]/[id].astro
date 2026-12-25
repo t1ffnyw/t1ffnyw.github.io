@@ -1,0 +1,164 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getArt } from '../../lib/art';
+import { hasPage, outsideLinks, visible } from '../../lib/entries';
+import { SECTIONS, site, type SectionId } from '../../site';
+
+export async function getStaticPaths() {
+  const paths = await Promise.all(
+    SECTIONS.map(async (section) =>
+      visible(await getCollection(section.id), import.meta.env.DEV)
+        .filter(hasPage)
+        .map((entry) => ({ params: { section: section.id, id: entry.id }, props: { section, entry } })),
+    ),
+  );
+  return paths.flat();
+}
+
+interface Props {
+  section: (typeof SECTIONS)[number];
+  entry: CollectionEntry<SectionId>;
+}
+
+const { section, entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const flower = getArt(section.id);
+const by = 'by' in data ? data.by : undefined;
+const kind = 'kind' in data ? data.kind : undefined;
+const photo = 'photo' in data ? data.photo : undefined;
+const photoDescription = 'photoDescription' in data ? data.photoDescription : undefined;
+const links = outsideLinks(entry);
+---
+
+<Base title={`${data.title} · ${site.name}`} description={data.note}>
+  <main data-section={section.id}>
+    <div class="wrap">
+      <div class="column">
+        {
+          flower && (
+            <Image
+              class="flower"
+              src={flower}
+              alt=""
+              width={Math.min(360, flower.width)}
+              widths={[180, 360]}
+              sizes="120px"
+            />
+          )
+        }
+        <article>
+          <header>
+            <a class="underlined back" href={`/#${section.id}`}>Back to {section.title}</a>
+            {data.draft && <span class="draft">Draft</span>}
+            {kind && <p class="label">{kind}</p>}
+            <h1>{data.title}</h1>
+            {by && <p>{by}</p>}
+          </header>
+          {
+            photo && (
+              <Image
+                class="photo"
+                src={photo}
+                alt={photoDescription ?? ''}
+                width={Math.min(1200, photo.width)}
+                widths={[400, 600, 900, 1200]}
+                sizes="(max-width: 700px) 100vw, 600px"
+                loading="eager"
+              />
+            )
+          }
+          <div class="writeup"><Content /></div>
+          {
+            links.length > 0 && (
+              <ul class="links">
+                {links.map((link) => (
+                  <li>
+                    <a class="underlined" href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </article>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .wrap {
+    padding-block: 48px 76px;
+  }
+
+  .column {
+    position: relative;
+    max-width: 65ch;
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+  }
+
+  article > * + * {
+    margin-top: 28px;
+  }
+
+  /* Kept outside the article, so the only pictures in it are the entry's own. */
+  .flower {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: auto;
+    max-width: 120px;
+    max-height: 120px;
+  }
+
+  .column:has(.flower) header {
+    min-height: 120px;
+    padding-right: 144px;
+  }
+
+  .back {
+    display: table;
+    margin-bottom: 40px;
+  }
+
+  h1 {
+    color: var(--heading);
+    font-size: 50px;
+  }
+
+  h1:not(:last-child) {
+    margin-bottom: 8px;
+  }
+
+  .head .flower {
+    flex: none;
+    width: auto;
+    max-width: 120px;
+    max-height: 120px;
+  }
+
+  .writeup > :global(* + *) {
+    margin-top: 16px;
+  }
+
+  .writeup :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .writeup :global(pre) {
+    overflow-x: auto;
+    padding: 12px 16px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    padding: 0;
+    list-style: none;
+  }
+</style>

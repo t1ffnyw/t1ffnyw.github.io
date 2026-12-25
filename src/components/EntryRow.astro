@@ -1,0 +1,80 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { entryHref, extraCodeLink, hasPage } from '../lib/entries';
+import type { SectionId } from '../site';
+
+interface Props {
+  entry: CollectionEntry<SectionId>;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const href = entryHref(entry);
+const code = extraCodeLink(entry);
+const by = 'by' in data ? data.by : undefined;
+const kind = 'kind' in data ? data.kind : undefined;
+const photo = 'photo' in data ? data.photo : undefined;
+const photoDescription = 'photoDescription' in data ? data.photoDescription : undefined;
+// The name already links to the page, so the photo's link is for the mouse only.
+const photoHref = hasPage(entry) ? href : null;
+---
+
+<li>
+  <div class="text">
+    {data.draft && <span class="draft">Draft</span>}
+    <h3>{href ? <a href={href}>{data.title}</a> : data.title}</h3>
+    {by && <p>{by}</p>}
+    <p>{data.note}</p>
+    {code && <a class="underlined" href={code}>Code</a>}
+  </div>
+  {kind && <span class="label">{kind}</span>}
+  {
+    photo &&
+      (photoHref ? (
+        <a class="photo" href={photoHref} tabindex="-1" aria-hidden="true">
+          <Image src={photo} alt="" width={224} height={224} fit="cover" />
+        </a>
+      ) : (
+        <div class="photo">
+          <Image src={photo} alt={photoDescription ?? ''} width={224} height={224} fit="cover" />
+        </div>
+      ))
+  }
+</li>
+
+<style>
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    padding-block: 18px;
+    border-top: 1px solid #35352b2b;
+    overflow-wrap: anywhere;
+  }
+
+  .text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  h3 {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .label {
+    flex: none;
+  }
+
+  .photo {
+    flex: none;
+    width: 112px;
+  }
+
+  .photo :global(img) {
+    width: 112px;
+    height: 112px;
+    object-fit: cover;
+  }
+</style>

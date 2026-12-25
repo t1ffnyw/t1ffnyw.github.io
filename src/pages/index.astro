@@ -1,9 +1,22 @@
 ---
+import { getCollection } from 'astro:content';
 import Hero from '../components/Hero.astro';
+import Section from '../components/Section.astro';
 import Base from '../layouts/Base.astro';
-import { site } from '../site';
+import { visible } from '../lib/entries';
+import { SECTIONS, site } from '../site';
+
+const sections = await Promise.all(
+  SECTIONS.map(async (section) => ({
+    ...section,
+    entries: visible(await getCollection(section.id), import.meta.env.DEV),
+  })),
+);
 ---
 
 <Base title={site.name} description={site.description}>
-  <Hero />
+  <main>
+    <Hero />
+    {sections.filter((s) => s.entries.length > 0).map((s) => <Section {...s} />)}
+  </main>
 </Base>
