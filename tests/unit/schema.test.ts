@@ -1,0 +1,30 @@
+import { z } from 'astro/zod';
+import { expect, test } from 'vitest';
+import { personalSchema, projectSchema, takingInSchema } from '../../src/lib/schemas';
+
+const base = { title: 'T', note: 'N', added: '2026-12-25' };
+const image = () => z.string();
+
+test('project needs code or live', () => {
+  expect(projectSchema.safeParse(base).success).toBe(false);
+  expect(projectSchema.safeParse({ ...base, code: 'https://a.com' }).success).toBe(true);
+});
+
+test('links must be web addresses', () =>
+  expect(projectSchema.safeParse({ ...base, code: 'javascript:alert(1)' }).success).toBe(false));
+
+test('photo needs a description', () => {
+  const p = { ...base, kind: 'café', photo: './a.jpg' };
+  expect(personalSchema(image).safeParse(p).success).toBe(false);
+  expect(personalSchema(image).safeParse({ ...p, photoDescription: 'D' }).success).toBe(true);
+});
+
+test('labels come from the list', () => {
+  expect(takingInSchema.safeParse({ ...base, kind: 'book' }).success).toBe(true);
+  expect(takingInSchema.safeParse({ ...base, kind: 'café' }).success).toBe(false);
+});
+
+test('note is required and draft defaults to false', () => {
+  expect(takingInSchema.safeParse({ ...base, note: '', kind: 'book' }).success).toBe(false);
+  expect(takingInSchema.parse({ ...base, kind: 'book' }).draft).toBe(false);
+});
