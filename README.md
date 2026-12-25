@@ -37,6 +37,8 @@ photoDescription: An iced matcha latte on a wooden table
 
 If there is no photo, delete both lines. (The Personal template has them filled in, and naming a photo that isn't there stops the site from building, even for a draft.)
 
+The photo also appears at the top of the entry's own page. To show it only on the main page, add `photoOnPage: false` under `photoDescription`.
+
 To put more pictures inside a longer write-up, in any section, add a line like this where you want one:
 
 ```
@@ -65,6 +67,7 @@ Fields are written as `name: value`.
 | `kind` | | required | required | The small label (choices below) |
 | `photo` | | optional | | A picture next to the entry, like `./corner-cafe.jpg` |
 | `photoDescription` | | required with `photo` | | What is in the photo, read aloud to people who can't see it |
+| `photoOnPage` | | optional | | `false` leaves the photo off the top of the entry's own page |
 | `by` | | | optional | Who made it |
 | `link` | | | optional | A web address for it, starting `https://` |
 

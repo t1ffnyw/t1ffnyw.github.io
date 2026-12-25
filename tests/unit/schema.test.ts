@@ -19,6 +19,12 @@ test('photo needs a description', () => {
   expect(personalSchema(image).safeParse({ ...p, photoDescription: 'D' }).success).toBe(true);
 });
 
+test('the photo is on the entry page unless turned off', () => {
+  const p = { ...base, kind: 'café' };
+  expect(personalSchema(image).parse(p).photoOnPage).toBe(true);
+  expect(personalSchema(image).parse({ ...p, photoOnPage: false }).photoOnPage).toBe(false);
+});
+
 test('labels come from the list', () => {
   expect(takingInSchema.safeParse({ ...base, kind: 'book' }).success).toBe(true);
   expect(takingInSchema.safeParse({ ...base, kind: 'café' }).success).toBe(false);

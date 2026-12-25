@@ -24,6 +24,8 @@ export const personalSchema = <Image extends z.ZodType>(image: () => Image) =>
       kind: z.enum(['made', 'recipe', 'café', 'food', 'favorite']),
       photo: image().optional(),
       photoDescription: text.optional(),
+      // false keeps the photo on the main page only.
+      photoOnPage: z.boolean().default(true),
     })
     .refine((item) => !item.photo || item.photoDescription, {
       message: 'Add a "photoDescription" for the photo',

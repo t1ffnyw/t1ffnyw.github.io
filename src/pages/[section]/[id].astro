@@ -28,7 +28,7 @@ const { Content } = await render(entry);
 const flower = getArt(section.id);
 const by = 'by' in data ? data.by : undefined;
 const kind = 'kind' in data ? data.kind : undefined;
-const photo = 'photo' in data ? data.photo : undefined;
+const photo = 'photo' in data && data.photoOnPage ? data.photo : undefined;
 const photoDescription = 'photoDescription' in data ? data.photoDescription : undefined;
 const links = outsideLinks(entry);
 ---

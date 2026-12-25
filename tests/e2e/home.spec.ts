@@ -47,7 +47,7 @@ test('personal entries show their label, projects have none', async ({ page }) =
 test('a photo links to the page without being announced or focused twice', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'A made-up cafe' })).toHaveCount(1);
-  const thumb = page.locator('#personal a:has(img)');
+  const thumb = page.locator('#personal li', { hasText: 'A made-up cafe' }).locator('a:has(img)');
   await expect(thumb).toHaveAttribute('href', '/personal/cafe/');
   await expect(thumb).toHaveAttribute('tabindex', '-1');
   await expect(thumb).toHaveAttribute('aria-hidden', 'true');

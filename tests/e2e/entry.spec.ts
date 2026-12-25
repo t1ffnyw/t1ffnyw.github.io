@@ -14,6 +14,14 @@ test('photos have descriptions', async ({ page }) => {
   await expect(page.locator('article img').first()).toHaveAttribute('alt', /.+/);
 });
 
+test('a photo can be kept to the main page', async ({ page }) => {
+  await page.goto('/personal/small-photo/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Small photo only');
+  await expect(page.locator('article img')).toHaveCount(0);
+  await page.goto('/');
+  await expect(page.locator('#personal a[href="/personal/small-photo/"] img')).toHaveCount(1);
+});
+
 test('no page for short entries or drafts', async ({ page }) => {
   for (const p of ['/projects/short/', '/projects/hidden/'])
     expect((await page.goto(p))!.status()).toBe(404);
