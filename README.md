@@ -94,10 +94,12 @@ After launch, the plan is that saving a change to the `main` branch on GitHub up
 Until then, and whenever you want to check your work:
 
 ```
+npm run check:launch
+npm test
 npm run build
 ```
 
-This finds the same mistakes an update would.
+An update runs these three, in this order, and stops at the first one that fails.
 
 ### Check before launch
 
