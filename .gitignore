@@ -1,0 +1,10 @@
+.superpowers/
+inspo/
+src/assets/local/
+docs/superpowers/
+node_modules/
+dist/
+dist-test/
+.astro/
+test-results/
+playwright-report/
