@@ -105,6 +105,16 @@ footer.wrap {
   text-underline-offset: 3px;
 }
 
+@media (max-width: 760px) {
+  body {
+    overflow-wrap: anywhere;
+  }
+
+  .wrap {
+    padding-inline: 20px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

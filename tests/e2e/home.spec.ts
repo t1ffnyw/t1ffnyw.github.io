@@ -19,7 +19,7 @@ test('opening survives a failed image load', async ({ page }) => {
 test('shows filled sections only, newest first', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Projects', 'Personal']);
-  await expect(page.locator('#projects h3')).toHaveText(['Full story', 'Short']);
+  await expect(page.locator('#projects h3')).toHaveText(['Full story', 'Short', 'Two links']);
   await expect(page.getByText('Hidden draft')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('2026');
 });
@@ -53,4 +53,11 @@ test('a photo links to the page without being announced or focused twice', async
   await expect(thumb).toHaveAttribute('aria-hidden', 'true');
   await expect(thumb.locator('img')).toHaveCSS('width', '112px');
   await expect(thumb.locator('img')).toHaveCSS('height', '112px');
+});
+
+test('an extra code link says which entry it belongs to', async ({ page }) => {
+  await page.goto('/');
+  const link = page.locator('#projects').getByRole('link', { name: /^Code\b.*Two links/ });
+  await expect(link).toHaveText('Code');
+  await expect(link).toHaveAttribute('href', 'https://example.com/two-code');
 });

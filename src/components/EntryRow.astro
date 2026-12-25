@@ -26,7 +26,13 @@ const photoHref = hasPage(entry) ? href : null;
     <h3>{href ? <a href={href}>{data.title}</a> : data.title}</h3>
     {by && <p>{by}</p>}
     <p>{data.note}</p>
-    {code && <a class="underlined" href={code}>Code</a>}
+    {
+      code && (
+        <a class="underlined" href={code} aria-label={`Code for ${data.title}`}>
+          Code
+        </a>
+      )
+    }
   </div>
   {kind && <span class="label">{kind}</span>}
   {
@@ -76,5 +82,20 @@ const photoHref = hasPage(entry) ? href : null;
     width: 112px;
     height: 112px;
     object-fit: cover;
+  }
+
+  @media (max-width: 760px) {
+    li {
+      gap: 16px;
+    }
+
+    .photo,
+    .photo :global(img) {
+      width: 88px;
+    }
+
+    .photo :global(img) {
+      height: 88px;
+    }
   }
 </style>

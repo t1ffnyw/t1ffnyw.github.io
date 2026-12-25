@@ -25,7 +25,7 @@ const flower = getArt(id);
             alt=""
             width={Math.min(540, flower.width)}
             widths={[270, 540]}
-            sizes="270px"
+            sizes="(max-width: 760px) 150px, 270px"
           />
         </div>
       )
@@ -79,5 +79,19 @@ const flower = getArt(id);
   ul {
     padding: 0;
     list-style: none;
+  }
+
+  /* On phones each flower sits above its section, smaller. */
+  @media (max-width: 760px) {
+    .columns:has(.flower) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .flower img {
+      height: 150px;
+      max-height: none;
+      object-fit: contain;
+    }
   }
 </style>

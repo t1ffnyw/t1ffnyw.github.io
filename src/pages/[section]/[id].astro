@@ -65,7 +65,7 @@ const links = outsideLinks(entry);
                 alt={photoDescription ?? ''}
                 width={Math.min(1200, photo.width)}
                 widths={[400, 600, 900, 1200]}
-                sizes="(max-width: 700px) 100vw, 600px"
+                sizes="(max-width: 706px) calc(100vw - 40px), 666px"
                 loading="eager"
               />
             )
@@ -133,13 +133,6 @@ const links = outsideLinks(entry);
     margin-bottom: 8px;
   }
 
-  .head .flower {
-    flex: none;
-    width: auto;
-    max-width: 120px;
-    max-height: 120px;
-  }
-
   .writeup > :global(* + *) {
     margin-top: 16px;
   }
@@ -160,5 +153,18 @@ const links = outsideLinks(entry);
     gap: 22px;
     padding: 0;
     list-style: none;
+  }
+
+  /* On phones there is no room beside the title, so the flower sits above it. */
+  @media (max-width: 760px) {
+    .flower {
+      position: static;
+      margin: 0 auto 24px;
+    }
+
+    .column:has(.flower) header {
+      min-height: 0;
+      padding-right: 0;
+    }
   }
 </style>
