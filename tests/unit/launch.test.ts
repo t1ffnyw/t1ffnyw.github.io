@@ -3,9 +3,10 @@ import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { crc32 } from 'node:zlib';
 import exifr from 'exifr';
 import sharp, { type Sharp } from 'sharp';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { findProblems } from '../../scripts/check-launch.mjs';
 import { cleanContent, cleanPhoto, hasLocation } from '../../scripts/clean-photos.mjs';
 
@@ -204,6 +205,118 @@ describe('findProblems', () => {
     expect(problems).toMatch(/Projects.*at least two/);
     expect(problems).toMatch(/taking-in.*src\/assets\/art/);
   });
+});
+
+describe('credit lines for published pictures', () => {
+  const addCredit = async (root: string, line: string) =>
+    put(root, 'IMAGE-CREDITS.md', (await readFile(join(root, 'IMAGE-CREDITS.md'), 'utf8')) + line);
+
+  test.each([
+    ['a photo', entry('photo: ./latte.jpg\n')],
+    ['a picture in a write-up', entry('', '![A latte](./latte.jpg)')],
+    ['a picture with a title', entry('', '![A latte](latte.jpg "Latte")')],
+    ['a reference-style picture', entry('', '![A latte][one]\n\n[one]: ./latte.jpg')],
+    ['an HTML picture', entry('', '<img alt="A latte" src="./latte.jpg">')],
+  ])('%s of a published entry needs one', async (_name, text) => {
+    const root = await fresh();
+    await put(root, 'src/content/personal/one.md', text);
+    await place(root, 'src/content/personal/latte.jpg', 'plain.jpg');
+    expect(await findProblems(root)).toEqual([
+      'src/content/personal/latte.jpg has no credit line: add latte.jpg to IMAGE-CREDITS.md.',
+    ]);
+    await addCredit(root, '| latte.jpg | a latte | me | my own photo | |\n');
+    expect(await findProblems(root)).toEqual([]);
+  });
+
+  test('spaces written as %20 are understood', async () => {
+    const root = await fresh();
+    await put(root, 'src/content/personal/one.md', entry('', '![A latte](./my%20latte.jpg)'));
+    expect(await report(root)).toMatch(/personal\/my latte\.jpg has no credit line/);
+  });
+
+  test('drafts, templates, and code examples need none', async () => {
+    const root = await fresh();
+    const pictured = entry('photo: ./latte.jpg\ndraft: true\n', '![A latte](./latte.jpg)');
+    await put(root, 'src/content/personal/later.md', pictured);
+    await put(root, 'src/content/personal/_template.md', entry('photo: ./latte.jpg\n'));
+    await put(root, 'src/content/personal/one.md',
+      entry('', 'Write `![x](./latte.jpg)`:\n\n```\n![x](./latte.jpg)\n```\n<!-- ![x](./latte.jpg) -->'));
+    await place(root, 'src/content/personal/latte.jpg', 'plain.jpg');
+    expect(await findProblems(root)).toEqual([]);
+  });
+
+  test('a picture in public needs one, but the SVG icon does not', async () => {
+    const root = await fresh();
+    await place(root, 'public/share.png', 'plain.png');
+    expect(await findProblems(root)).toEqual([
+      'public/share.png has no credit line: add share.png to IMAGE-CREDITS.md.',
+    ]);
+  });
+});
+
+describe('picture types the site should not use', () => {
+  test.each(['a.jfif', 'b.jpe', 'c.DNG', 'd.jxl', 'e.bmp', 'f.mpo'])('reports %s', async (name) => {
+    const root = await fresh();
+    await place(root, `public/${name}`, 'gps.jpg');
+    await addCredit();
+    expect(await report(root)).toMatch(
+      new RegExp(`public/${name}.*Save it as a JPG.*location`),
+    );
+    async function addCredit() {
+      await put(root, 'IMAGE-CREDITS.md',
+        (await readFile(join(root, 'IMAGE-CREDITS.md'), 'utf8')) + name);
+    }
+  });
+
+  test('"photos" does not call one fine', async () => {
+    const root = await fresh();
+    await put(root, 'src/content/personal/IMG_2.dng', 'x');
+    const { changed, problems } = await cleanContent(root);
+    expect(changed).toEqual([]);
+    expect(problems.join('\n')).toMatch(/IMG_2\.dng.*Save it as a JPG/);
+  });
+});
+
+test('section names come from src/site.ts', async () => {
+  vi.resetModules();
+  vi.doMock('../../src/site.ts', () => ({ SECTIONS: [{ id: 'personal', title: 'Renamed' }] }));
+  const renamed = await import('../../scripts/check-launch.mjs');
+  const root = await fresh();
+  await rm(join(root, 'src/content/personal/two.md'));
+  expect((await renamed.findProblems(root)).join('\n')).toMatch(/Renamed has 1 published entry/);
+  vi.doUnmock('../../src/site.ts');
+  vi.resetModules();
+});
+
+describe('animated pictures', () => {
+  const animated = async (type: 'webp' | 'png') => {
+    if (type === 'webp') {
+      const frames = Buffer.alloc(2500 * 20 * 3);
+      frames.fill(200, 2500 * 10 * 3);
+      return sharp(frames, { raw: { width: 2500, height: 20, channels: 3, pageHeight: 10 } })
+        .webp()
+        .toBuffer();
+    }
+    // sharp cannot write an animated PNG, so mark a still one as animated.
+    const still = await blank(2500, 10).png().toBuffer();
+    const chunk = Buffer.from('\0\0\0\x08acTL\0\0\0\x02\0\0\0\0\0\0\0\0', 'latin1');
+    chunk.writeUInt32BE(crc32(chunk.subarray(4, 16)), 16);
+    return Buffer.concat([still.subarray(0, 33), chunk, still.subarray(33)]);
+  };
+
+  test.each(['webp', 'png'] as const)(
+    'a large animated %s is left alone, with what to do about it',
+    async (type) => {
+      const root = await fresh();
+      const path = `src/content/personal/moving.${type}`;
+      const bytes = await animated(type);
+      await put(root, path, bytes);
+      const { changed, problems } = await cleanContent(root);
+      expect(changed).toEqual([]);
+      expect(problems.join('\n')).toMatch(/animated.*2400px or smaller.*still picture/);
+      expect(await readFile(join(root, path))).toEqual(bytes);
+    },
+  );
 });
 
 describe('cleaning photos', () => {

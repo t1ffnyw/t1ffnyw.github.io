@@ -8,8 +8,9 @@ import sharp from 'sharp';
 
 const LONGEST = 2400;
 const CLEANABLE = /\.(jpe?g|png|webp)$/i;
-const HEIC = /\.(heic|heif)$/i;
-export const PICTURE = /\.(jpe?g|png|webp|heic|heif|tiff?|avif|gif)$/i;
+// Picture types the site should not use. Each has to be saved as a JPG first.
+export const UNWANTED = /\.(heic|heif|jfif|jpe|dng|jxl|bmp|mpo)$/i;
+export const PICTURE = /\.(jpe?g|png|webp|tiff?|avif|gif|heic|heif|jfif|jpe|dng|jxl|bmp|mpo)$/i;
 
 /**
  * Every picture in a folder and the folders inside it, as sorted paths from `root` with "/".
@@ -53,15 +54,35 @@ export async function hasLocation(bytes) {
 }
 
 /**
+ * sharp counts the frames of a WebP but not of a PNG, which marks animation with "acTL".
+ * @param {Buffer} bytes
+ */
+function isAnimatedPng(bytes) {
+  // Each chunk is a length, a four-letter name, the data, and a checksum.
+  for (let at = 8; at + 8 <= bytes.length; at += 12 + bytes.readUInt32BE(at)) {
+    const name = bytes.toString('latin1', at + 4, at + 8);
+    if (name === 'acTL') return true;
+    if (name === 'IDAT') return false;
+  }
+  return false;
+}
+
+/**
  * Turns a photo upright, limits its long side to 2400px, and saves it in place
  * without hidden details. If anything goes wrong the photo is left as it was.
  * @param {string} path
  */
 export async function cleanPhoto(path) {
   // Read first, so that the file is not held open when it is replaced.
-  const image = sharp(await readFile(path));
+  const bytes = await readFile(path);
+  const image = sharp(bytes);
   const { format, pages = 1 } = await image.metadata();
-  if (pages > 1) throw new Error('it is animated, and cleaning would keep only one frame');
+  if (pages > 1 || (format === 'png' && isAnimatedPng(bytes))) {
+    throw new Error(
+      'it is animated, and cleaning would keep only one frame: in the app that made it, ' +
+        'save it 2400px or smaller with no location, or use a still picture',
+    );
+  }
 
   image.autoOrient().resize({ width: LONGEST, height: LONGEST, fit: 'inside', withoutEnlargement: true });
   if (format === 'jpeg') image.jpeg({ quality: 90 });
@@ -90,8 +111,8 @@ export async function cleanContent(root) {
 
   for (const path of await filesIn(root, 'src/content')) {
     if (!PICTURE.test(path)) continue;
-    if (HEIC.test(path)) {
-      problems.push(`${path} is a HEIC photo, which this cannot clean. Save it as a JPG instead.`);
+    if (UNWANTED.test(path)) {
+      problems.push(`${path} is a type of picture this cannot clean. Save it as a JPG instead.`);
       continue;
     }
     try {

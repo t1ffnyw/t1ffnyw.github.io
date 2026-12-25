@@ -19,7 +19,7 @@ npm install
 
    Not sure which? "Did I enjoy it, or did I learn from it?"
 2. Copy `_template.md` in that folder and rename the copy, like `corner-cafe.md`. Use lowercase letters and hyphens: the name becomes part of the web address. Keep the file directly in the section folder, not in a folder inside it. Files whose names start with `_` never show on the site.
-3. Fill in the fields between the two `---` lines (the list is below). Change `added` to today's date.
+3. Fill in the fields between the two `---` lines (the list is below). Change `added` to today's date. The template's values are only examples (the Projects one has Pomodoro Cafe's real web addresses), so replace every one. Delete any line you aren't using: don't leave it blank or with its example value, or the site won't build, even for a draft.
 4. **Delete the line `draft: true`** when the entry is ready to be seen. While it is there, the entry is hidden.
 5. Write anything longer under the second `---`, or delete the placeholder there. If anything is written there, the entry gets its own page. If it is empty, there is no page.
 6. Add a photo, if you want one (next part).
@@ -46,7 +46,9 @@ To put more pictures inside a longer write-up, in any section, add a line like t
 - Use JPG, PNG, or WebP. iPhone HEIC photos don't work: export or save them as JPG first.
 - Write the ending all lowercase (`.jpg`) or all uppercase (`.JPG`), not mixed (`.Jpg`).
 - Leave spaces out of file names.
-- **Run `npm run photos` before you save to GitHub.** Phone photos often record where they were taken, and anything saved to GitHub stays in its history even after you change it. The command removes the location, turns photos upright, and shrinks ones longer than 2400px on a side. It changes the files in `src/content` themselves, so keep your originals somewhere else. It lists what it changed, or says there was nothing to change.
+- Only use pictures you may publish: your own, or ones whose license or maker allows it.
+- Each published picture needs a line in `IMAGE-CREDITS.md` with its file name written exactly. "My own photo" is a fine reason. Drafts' pictures can wait until you publish them.
+- **Run `npm run photos` before you save to GitHub** (to save there: commit the change and push it, or ask Claude Code to do it). Phone photos often record where they were taken, and anything saved to GitHub stays in its history even after you change it. The command removes the location, turns photos upright, and shrinks ones longer than 2400px on a side. It changes the files in `src/content` themselves, so keep your originals somewhere else. It lists what it changed, or says there was nothing to change.
 
 ## Every field
 
@@ -108,8 +110,9 @@ It lists everything still to do, one line each:
 - each of the three sections needs at least two published entries
 - no published entry may still contain `[YOU`
 - no picture may record a location (drafts' pictures count too, since they are uploaded)
-- no HEIC pictures
-- the opening painting and all three flowers must be in `src/assets/art`, each with a line in `IMAGE-CREDITS.md`
+- no HEIC pictures, or other types to be saved as JPG first (such as `.jfif`, `.dng`, or `.bmp`)
+- the opening painting and all three flowers must be in `src/assets/art`
+- every published picture needs a line in `IMAGE-CREDITS.md`: artwork, photos and write-up pictures in published entries, and pictures in `public`
 
 ## Hide an entry
 
@@ -149,6 +152,8 @@ To try a picture without publishing it, put it in `src/assets/local`. That folde
 The message usually names the file. Common ones:
 
 - **`Expected type "date", received "object"`**: the `added:` line is blank. Write a date after it, like `added: 2026-12-25`.
+- **`Expected type "string", received "object"`**: a line was left blank, such as `live:` or `by:`. Fill it in or delete it.
+- **`Invalid URL`**: a `code`, `live`, or `link` line doesn't hold a web address, often because it still has its example value, like `"[YOU: a link]"`. Put a real address starting `https://`, or delete the line.
 - **`Add a "code" or "live" link`**: a project needs at least one of the two.
 - **`Add a "photoDescription" for the photo`**: add that line, or remove `photo`.
 - **`Could not find requested image`**: the name after `photo:` or inside `![...](...)` must match the file exactly, including capital letters.
