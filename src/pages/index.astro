@@ -1,18 +1,9 @@
 ---
+import Hero from '../components/Hero.astro';
+import Base from '../layouts/Base.astro';
 import { site } from '../site';
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={site.description} />
-    <title>{site.name}</title>
-  </head>
-  <body>
-    <main>
-      <h1>{site.name}</h1>
-    </main>
-  </body>
-</html>
+<Base title={site.name} description={site.description}>
+  <Hero />
+</Base>
