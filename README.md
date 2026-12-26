@@ -18,20 +18,29 @@ npm install
    - `src/content/taking-in` for books, videos, articles, and anything else that teaches you something
 
    Not sure which? "Did I enjoy it, or did I learn from it?"
-2. Copy `_template.md` in that folder and rename the copy, like `corner-cafe.md`. Use lowercase letters and hyphens: the name becomes part of the web address. Keep the file directly in the section folder, not in a folder inside it. Files whose names start with `_` never show on the site.
+2. Copy `_template.md` in that folder and rename the copy, like `corner-cafe.md`. Use lowercase letters and hyphens: the name becomes part of the web address. Keep the `.md` file directly in the section folder, not in a folder inside it (only its pictures go in a folder, see Photos below). Files whose names start with `_` never show on the site.
 3. Fill in the fields between the two `---` lines (the list is below). Change `added` to today's date. The template's values are only examples (the Projects one has Pomodoro Cafe's real web addresses), so replace every one. Delete any line you aren't using: don't leave it blank or with its example value, or the site won't build, even for a draft.
 4. **Delete the line `draft: true`** when the entry is ready to be seen. While it is there, the entry is hidden.
-5. Write anything longer under the second `---`, or delete the placeholder there. If anything is written there, the entry gets its own page. If it is empty, there is no page.
+5. Write anything longer under the second `---`, or delete the placeholder there. If anything is written there, the entry gets its own page. If it is empty, there is no page. If you add headings there, start them with `##`, since `#` is for the page title.
 6. Add a photo, if you want one (next part).
 7. Run `npm run photos`.
 8. Preview it.
 
 ### Photos
 
-Only Personal entries have a photo on the main page. Put the picture next to the entry, then name it in the entry:
+Only Personal entries have a photo on the main page. It helps to give each entry with pictures its own folder, beside its text file and with the same name:
 
 ```
-photo: ./corner-cafe.jpg
+src/content/personal/corner-cafe.md
+src/content/personal/corner-cafe/corner-cafe-latte.jpg
+```
+
+The `.md` file itself stays directly in the section folder. Give each photo a different name, even across folders, because credits go by file name.
+
+Then name the picture in the entry:
+
+```
+photo: ./corner-cafe/corner-cafe-latte.jpg
 photoDescription: An iced matcha latte on a wooden table
 ```
 
@@ -42,7 +51,7 @@ The photo also appears at the top of the entry's own page. To show it only on th
 To put more pictures inside a longer write-up, in any section, add a line like this where you want one:
 
 ```
-![The view from our table](./corner-cafe-window.jpg)
+![The window seat](./corner-cafe/corner-cafe-window.jpg)
 ```
 
 - Use JPG, PNG, or WebP. iPhone HEIC photos don't work: export or save them as JPG first.
@@ -65,7 +74,7 @@ Fields are written as `name: value`.
 | `code` | `code` or `live` | | | A web address for the code, starting `https://` |
 | `live` | `code` or `live` | | | A web address for the running project |
 | `kind` | | required | required | The small label (choices below) |
-| `photo` | | optional | | A picture next to the entry, like `./corner-cafe.jpg` |
+| `photo` | | optional | | A picture for the entry, like `./corner-cafe/corner-cafe-latte.jpg` |
 | `photoDescription` | | required with `photo` | | What is in the photo, read aloud to people who can't see it |
 | `photoOnPage` | | optional | | `false` leaves the photo off the top of the entry's own page |
 | `by` | | | optional | Who made it |
@@ -90,11 +99,11 @@ The preview also shows drafts, marked "Draft". The published site never does.
 
 ## Publish
 
-**The site isn't live yet.** Putting it online is a separate step that still has to be done.
+Your site's address is https://t1ffnyw.github.io.
 
-After launch, the plan is that saving a change to the `main` branch on GitHub updates the site by itself. If something required is missing, the update stops with a message saying which file to fix, and the live site stays as it was.
+Once the site is online, saving a change to the `main` branch on GitHub updates it by itself. If something required is missing, the update stops with a message saying which file to fix, and the live site stays as it was. A failed update shows in the **Actions** tab of your repository on GitHub.
 
-Until then, and whenever you want to check your work:
+To check your work yourself at any time:
 
 ```
 npm run check:launch
