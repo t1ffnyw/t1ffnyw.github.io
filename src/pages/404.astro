@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+---
+
+<Base title={`Page not found · ${site.name}`} description={site.description}>
+  <main class="wrap">
+    <h1>This page isn't here.</h1>
+    <a class="underlined" href="/">Back home</a>
+  </main>
+</Base>
+
+<style>
+  main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    padding-block: 76px;
+  }
+
+  h1 {
+    color: var(--berry);
+    font-size: 50px;
+  }
+</style>
