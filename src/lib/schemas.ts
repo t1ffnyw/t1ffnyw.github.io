@@ -21,7 +21,7 @@ export const projectSchema = entry
 export const personalSchema = <Image extends z.ZodType>(image: () => Image) =>
   entry
     .extend({
-      kind: z.enum(['made', 'recipe', 'café', 'food', 'favorite']),
+      kind: z.enum(['made', 'recipe', 'café', 'food', 'favorite', 'fun']),
       photo: image().optional(),
       photoDescription: text.optional(),
       // false keeps the photo on the main page only.

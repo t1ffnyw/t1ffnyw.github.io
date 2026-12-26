@@ -51,3 +51,8 @@ test('a live link alone is enough for a project', () =>
 
 test('a blank "added" is not read as 1970', () =>
   expect(takingInSchema.safeParse({ ...base, kind: 'book', added: null }).success).toBe(false));
+
+test('accepts "fun" as a Personal label only', () => {
+  expect(personalSchema(image).safeParse({ ...base, kind: 'fun' }).success).toBe(true);
+  expect(takingInSchema.safeParse({ ...base, kind: 'fun' }).success).toBe(false);
+});

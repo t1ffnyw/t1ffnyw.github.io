@@ -73,7 +73,7 @@ Fields are written as `name: value`.
 
 Labels for `kind`, spelled exactly like this:
 
-- **Personal:** `made`, `recipe`, `café`, `food`, `favorite`
+- **Personal:** `made`, `recipe`, `café`, `food`, `favorite`, `fun`
 - **Taking in:** `book`, `video`, `article`, `podcast`, `music`, `other`
 
 **Tip:** put quotes around a title that contains a colon, like `title: "Dune: Part Two"`. Quotes also help when a value is only a number (`title: "1984"`) or starts with a symbol. This goes for `note` and the other fields too.
