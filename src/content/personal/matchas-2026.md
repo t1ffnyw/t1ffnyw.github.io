@@ -39,4 +39,4 @@ Matcha latte from 12 Matcha (NYC). We waited for 30 minutes for this matcha and 
 
 ![An iced lemonade with matcha on a speckled table next to a brown takeout box](./matchas-2026/lamaison.jpeg)
 
-Brazilian lemonade with matcha from la Maison (Baltimore). Speciality limited edition drink that was available during the summer and I still think about often. It had lemonade with coconut condensed milk and a shot of matcha on top. It's such a refreshing summer drink, my only complaint is that the citrus flavors do overpower the matcha. The Brazilian yuzuade is a similar version of this drink which I didn't try with matcha, but was also as good if not better. 
+Brazilian lemonade with matcha from la Maison (Baltimore). Specialty limited edition drink that was available during the summer and I still think about often. It had lemonade with coconut condensed milk and a shot of matcha on top. It's such a refreshing summer drink, my only complaint is that the citrus flavors do overpower the matcha. The Brazilian yuzuade is a similar version of this drink which I didn't try with matcha, but was also as good if not better. 
