@@ -7,24 +7,24 @@ draft: false
 ---
 
 
-### Set
+## Set
 https://setwithfriends.com/ 
 
 my fastest game won was 52.18 seconds and I've played over 3000 games 
 
-### LinkedIn games
+## LinkedIn games
 
 My favorite is Tango 
 
-### Enclose horse 
+## Enclose horse 
 https://enclose.horse/ 
 
 its cute
 
-### Overcooked 
+## Overcooked 
 
 i take cooking very seriously 
 
-### Sudoku 
+## Sudoku 
 
 theres a ton of cool variations 
